@@ -1,6 +1,6 @@
 import math
 
-from pysfml11 import Vector3f, Listener
+from pysfml11 import Vector3f, Listener, degrees
 
 
 def test_global_volume():
@@ -35,3 +35,11 @@ def test_up_vector():
 
     Listener.up_vector = Vector3f(1, 2, 4)
     assert Listener.up_vector == Vector3f(1, 2, 4)
+
+
+def test_velocity_and_cone():
+    Listener.velocity = (1, 2, 3)
+    assert Listener.velocity == Vector3f(1, 2, 3)
+
+    Listener.cone = Listener.Cone(degrees(20), degrees(40), 0.5)
+    assert Listener.cone.outer_gain == 0.5

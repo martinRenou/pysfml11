@@ -1,7 +1,7 @@
 """Simple example of rotating Text."""
 import pathlib
 from pysfml11 import (
-    Vector2f, Clock,
+    Clock, degrees,
     VideoMode, Event, Color, RenderWindow,
     Text, Font
 )
@@ -14,31 +14,28 @@ FONT = (
 width = 800
 height = 600
 
-mode = VideoMode(width, height)
+mode = VideoMode((width, height))
 
 window = RenderWindow(mode, 'My awesome SFML application!')
 
 clock = Clock()
 
-font = Font()
-font.load_from_file(str(FONT))
+font = Font(FONT)
 
-text = Text('Hello World!', font)
+text = Text(font, 'Hello World!')
 text.fill_color = Color.Blue
-text.position = Vector2f(width / 2., height / 2.)
+text.position = (width / 2, height / 2)
 
 
-while (window.is_open()):
-    event = Event()
-
-    while window.poll_event(event):
-        if event.type == Event.Closed:
+while window.is_open():
+    while event := window.poll_event():
+        if isinstance(event, Event.Closed):
             window.close()
 
     window.clear(Color.White)
 
     elapsed = clock.elapsed_time.as_seconds() * 40
-    text.rotation = elapsed
+    text.rotation = degrees(elapsed)
 
     window.draw(text)
 

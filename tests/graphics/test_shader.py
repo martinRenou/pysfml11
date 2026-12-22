@@ -94,6 +94,24 @@ def test_set_uniform(ci):
         0.9, 0.7, 0.2, 0.3
     ]))
 
+    vertex.set_uniform('x', True)
+    vertex.set_uniform('vec_3', (0.2, 0.3, 0.4))
+    vertex.set_uniform('texture', sf.Shader.CurrentTexture)
+    vertex.set_uniform_array('scalars', [1, 2, 3.5])
+    vertex.set_uniform_array('vectors', [sf.Vector2f(1, 2), sf.Vector2f(3, 4)])
+    vertex.set_uniform_array('vectors', [(1, 2, 3), (3, 4, 5)])
+    vertex.set_uniform_array('matrices', [sf.Glsl.Mat4(sf.Transform())] * 2)
+
     texture = sf.Texture()
     texture.load_from_file(str(RESOURCES / 'saxo.jpg'))
     vertex.set_uniform('texture', texture)
+
+
+def test_factories(ci):
+    if ci:
+        pytest.skip("skipping Shader tests on CI (no display available)")
+
+    assert sf.Shader.from_file(RESOURCES / 'vertex.glsl', RESOURCES / 'fragment.glsl').native_handle
+
+    with pytest.raises(sf.Exception):
+        sf.Shader.from_memory('this is not GLSL', sf.Shader.Fragment)

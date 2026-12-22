@@ -12,6 +12,6 @@ def test_construction(ci):
     assert isinstance(context1.settings, ContextSettings)
     assert Context.get_active_context() is context1
 
-    context2 = Context(ContextSettings(), 800, 600)
+    context2 = Context(ContextSettings(), (800, 600))
 
     assert Context.get_active_context() is context2

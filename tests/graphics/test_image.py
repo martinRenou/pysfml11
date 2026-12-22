@@ -10,8 +10,8 @@ def test_construction():
 def test_create():
     image = sf.Image()
 
-    image.create(30, 30)
-    image.create(30, 30, sf.Color.White)
+    image.resize((30, 30))
+    image.resize((30, 30), sf.Color.White)
 
 
 def test_load_from_file():
@@ -30,7 +30,7 @@ def test_load_from_file():
 def test_save_to_file():
     image = sf.Image()
 
-    image.create(30, 30, sf.Color.Blue)
+    image.resize((30, 30), sf.Color.Blue)
 
     resources = pathlib.Path(__file__).parent.parent.absolute() / 'resources'
 
@@ -53,11 +53,11 @@ def test_copy():
     image.load_from_file(str(resources / 'saxo.jpg'))
 
     source = sf.Image()
-    source.create(30, 30, sf.Color.Blue)
+    source.resize((30, 30), sf.Color.Blue)
 
-    image.copy(source, 50, 50)
-    image.copy(source, 50, 50, sf.IntRect())
-    image.copy(source, 50, 50, sf.IntRect(), True)
+    image.copy(source, (50, 50))
+    image.copy(source, (50, 50), sf.IntRect())
+    image.copy(source, (50, 50), sf.IntRect(), True)
 
 
 def test_pixel():
@@ -67,16 +67,16 @@ def test_pixel():
 
     image.load_from_file(str(resources / 'saxo.jpg'))
 
-    color = image.get_pixel(30, 40)
+    color = image.get_pixel((30, 40))
 
     assert color.r == 9
     assert color.g == 9
     assert color.b == 17
     assert color.a == 255
 
-    image.set_pixel(30, 40, sf.Color.Black)
+    image.set_pixel((30, 40), sf.Color.Black)
 
-    color = image.get_pixel(30, 40)
+    color = image.get_pixel((30, 40))
 
     assert color.r == 0
     assert color.g == 0

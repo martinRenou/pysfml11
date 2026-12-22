@@ -1,4 +1,4 @@
-from pysfml11 import Vector2f, ConvexShape, Color
+from pysfml11 import Angle, degrees, Vector2f, ConvexShape, Color
 
 
 def test_position():
@@ -16,11 +16,11 @@ def test_position():
 def test_rotation():
     shape = ConvexShape(3)
 
-    assert isinstance(shape.rotation, float)
-    assert shape.rotation == 0
+    assert isinstance(shape.rotation, Angle)
+    assert shape.rotation == Angle.zero
 
-    shape.rotation = 2
-    assert shape.rotation == 2
+    shape.rotation = degrees(2)
+    assert shape.rotation == degrees(2)
 
 
 def test_scale():
@@ -65,7 +65,7 @@ def test_move():
 def test_rotate():
     shape = ConvexShape(3)
 
-    assert shape.rotation == 0
+    assert shape.rotation == Angle.zero
 
-    shape.rotate(2)
-    assert shape.rotation == 2
+    shape.rotate(degrees(2))
+    assert shape.rotation == degrees(2)

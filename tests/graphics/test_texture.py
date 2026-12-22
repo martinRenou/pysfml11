@@ -13,7 +13,7 @@ def test_construction(ci):
     if ci:
         pytest.skip("skipping Texture tests on CI (no display available)")
     texture = sf.Texture()
-    texture.create(50, 50)
+    assert texture.resize((50, 50))
 
 
 def test_load_from_file(ci):
@@ -62,14 +62,18 @@ def test_update(ci):
         pytest.skip("skipping Texture tests on CI (no display available)")
     image = sf.Image()
     texture = sf.Texture()
-    texture.create(562, 422)
+    assert texture.resize((562, 422))
 
     image.load_from_file(str(RESOURCES / 'saxo.jpg'))
 
     texture.update(image)
-    texture.update(image, 50, 50)
-    texture.update(texture)
-    texture.update(texture, 20, 20)
+    with pytest.raises(ValueError):
+        texture.update(image, (50, 50))
+
+    small = sf.Texture((20, 10))
+    texture.update(small, (50, 50))
+    texture.update(bytes(20 * 10 * 4), (20, 10), (542, 412))
+    assert texture.copy_to_image().get_pixel((561, 421)) == sf.Color.Transparent
 
 
 def test_properties(ci):
@@ -88,8 +92,7 @@ def test_properties(ci):
     assert texture.smooth
 
     assert not texture.srgb
-    texture.srgb = True
-    assert texture.srgb
+    assert texture.load_from_file(RESOURCES / 'saxo.jpg', s_rgb=True)
 
 
 def test_generate_mipmap(ci):
@@ -112,7 +115,7 @@ def test_static_methods(ci):
 
     texture.load_from_file(str(RESOURCES / 'saxo.jpg'))
 
-    sf.Texture.bind(texture, sf.Texture.CoordinateType.Pixels)
-    sf.Texture.bind(texture, sf.Texture.CoordinateType.Normalized)
+    sf.Texture.bind(texture, sf.CoordinateType.Pixels)
+    sf.Texture.bind(texture, sf.CoordinateType.Normalized)
 
     assert isinstance(sf.Texture.get_maximum_size(), int)
