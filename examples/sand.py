@@ -26,11 +26,11 @@ PHYSICS_TIME_STEP = 1. / 30.
 grid = np.ndarray((GRID_WIDTH, GRID_HEIGHT), dtype=bool)
 grid.fill(False)
 
-window = sf.RenderWindow(sf.VideoMode(WIDTH, HEIGHT), 'Sand Simulation!', sf.Style.Titlebar | sf.Style.Close)
+window = sf.RenderWindow(sf.VideoMode((WIDTH, HEIGHT)), 'Sand Simulation!', sf.Style.Titlebar | sf.Style.Close)
 
 clock = sf.Clock()
 
-sand_shape = sf.RectangleShape(sf.Vector2f(SAND_SIZE, SAND_SIZE))
+sand_shape = sf.RectangleShape((SAND_SIZE, SAND_SIZE))
 sand_shape.fill_color = sf.Color(255, 255, 153)
 
 
@@ -71,11 +71,9 @@ def simulate_physics(grid, grains_indices, delta_time):
         physics_accumulator -= PHYSICS_TIME_STEP
 
 
-while (window.is_open()):
-    event = sf.Event()
-
-    while window.poll_event(event):
-        if event.type == sf.Event.EventType.Closed:
+while window.is_open():
+    while event := window.poll_event():
+        if isinstance(event, sf.Event.Closed):
             window.close()
 
     elapsed_time = clock.restart()
@@ -104,7 +102,7 @@ while (window.is_open()):
 
     # Draw sand grains
     for location in sand_indices:
-        sand_shape.set_position(location[0] * SAND_SIZE, location[1] * SAND_SIZE)
+        sand_shape.position = (location[0] * SAND_SIZE, location[1] * SAND_SIZE)
         window.draw(sand_shape)
 
     window.display()
