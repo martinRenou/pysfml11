@@ -5,8 +5,8 @@ A Python binding for the [SFML](https://www.sfml-dev.org) library, based on [pyb
 
 ## Installation
 
-Starting from version 0.1.0, there are wheels on PyPI for Linux, Windows and macOS >= 13. They include SFML, so there is
-nothing else to install:
+Starting from version 0.1.0, there are wheels on PyPI for Linux and Windows. They include SFML, so there is nothing else
+to install:
 
 ```bash
 pip install pysfml11
@@ -14,7 +14,7 @@ pip install pysfml11
 
 ### From source
 
-This requires SFML 3 on your machine, a C++17 compiler and Python >= 3.9. SFML is available on conda-forge:
+This is needed on macOS, as there are no wheels for it yet. It requires SFML 3 on your machine, a C++17 compiler and Python >= 3.9. SFML is available on conda-forge:
 
 ```bash
 conda install -c conda-forge "sfml=3" pybind11

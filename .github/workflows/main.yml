@@ -19,7 +19,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest, ubuntu-latest]
+        # TODO Add macos-latest back, when GitHub has enough macOS runners
+        os: [windows-latest, ubuntu-latest]
         python-version: ['3.10', '3.12', '3.14']
 
     steps:

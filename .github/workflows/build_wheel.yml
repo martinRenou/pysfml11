@@ -21,8 +21,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # macos-latest is arm64, macos-15-intel is x86_64
-        os: [ubuntu-latest, windows-latest, macos-latest, macos-15-intel]
+        # TODO Add macos-latest (arm64) and macos-15-intel (x86_64) back, here and in the test job.
+        # They work, but GitHub often has no macOS runner available
+        os: [ubuntu-latest, windows-latest]
 
     steps:
     - name: Checkout
@@ -50,7 +51,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest, macos-15-intel]
+        os: [ubuntu-latest, windows-latest]
 
     defaults:
       run:
