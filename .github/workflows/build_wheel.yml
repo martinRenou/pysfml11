@@ -28,8 +28,8 @@ jobs:
     - name: Checkout
       uses: actions/checkout@v7
 
-    # Configured in pyproject.toml. It also runs the tests against each wheel
-    - name: Build and test wheels
+    # Configured in pyproject.toml
+    - name: Build wheels
       uses: pypa/cibuildwheel@v4.4.0
 
     - name: Upload wheels
@@ -38,6 +38,44 @@ jobs:
         name: wheels-${{ matrix.os }}
         path: wheelhouse/*.whl
         if-no-files-found: error
+
+  # On a clean machine, without the SFML the wheels were built with
+  test:
+    name: Test wheels (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    needs: [wheels]
+    # Test the wheels of the other platforms when one fails to build
+    if: ${{ !cancelled() }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest, macos-15-intel]
+
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+
+    - name: Download wheels
+      uses: actions/download-artifact@v8
+      with:
+        name: wheels-${{ matrix.os }}
+        path: dist
+
+    - name: Install uv
+      run: pipx install uv
+
+    # The only libraries that the Linux wheels expect from the system
+    - name: Install OpenGL and X11
+      if: matrix.os == 'ubuntu-latest'
+      run: sudo apt-get update && sudo apt-get install -y libgl1 libx11-6
+
+    - name: Run the tests with each wheel
+      run: bash .github/test_wheels.sh dist
 
   sdist:
     name: Source distribution
@@ -60,7 +98,7 @@ jobs:
   check:
     name: Check distributions
     runs-on: ubuntu-latest
-    needs: [wheels, sdist]
+    needs: [wheels, test, sdist]
 
     steps:
     - name: Download distributions

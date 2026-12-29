@@ -17,9 +17,6 @@ before-all = [
     "cmake --build {project}/build/sfml-build --config Release --parallel 4 --target install",
 ]
 environment = { PYSFML11_SFML_PREFIX = "build/sfml" }
-test-requires = ["pytest", "numpy"]
-test-sources = ["conftest.py", "tests", "examples/resources"]
-test-command = "pytest -v tests --ci True"
 
 [tool.cibuildwheel.linux]
 repair-wheel-command = "LD_LIBRARY_PATH={project}/build/sfml/lib auditwheel repair -w {dest_dir} {wheel}"
