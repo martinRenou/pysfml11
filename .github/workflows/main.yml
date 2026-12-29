@@ -40,7 +40,7 @@ jobs:
         sudo ln -sf /lib/$(arch)-linux-gnu/libudev.so.1 /lib/$(arch)-linux-gnu/libudev.so.0
 
     - name: Conda install dependencies
-      run: mamba install python=${{ matrix.python-version }} pip setuptools sfml=3 pybind11 pytest numpy
+      run: conda install python=${{ matrix.python-version }} pip setuptools sfml=3 pybind11 pytest numpy
 
     - name: Install pysfml11
       run: pip -vvv install .
