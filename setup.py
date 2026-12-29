@@ -28,7 +28,12 @@ library_dirs = []
 sfml_prefix = os.getenv('PYSFML11_SFML_PREFIX')
 conda_prefix = os.getenv(
     'CONDA_PREFIX', os.getenv('MINICONDAPATH', os.getenv('CONDA')))
+license_files = ['LICENSE']
 if sfml_prefix:
+    # The wheels bundle SFML and its dependencies, so they need their licenses too
+    license_files += ['licenses/*']
+    if sys.platform.startswith('linux'):
+        license_files += ['licenses/linux/*']
     sfml_prefix = os.path.abspath(sfml_prefix)
     include_dirs.append(os.path.join(sfml_prefix, 'include'))
     library_dirs.append(os.path.join(sfml_prefix, 'lib'))
@@ -72,6 +77,7 @@ setup(
     description='Python binding for the SFML library, using pybind11',
     long_description=long_description,
     long_description_content_type='text/markdown',
+    license_files=license_files,
     python_requires='>=3.9',
     ext_modules=ext_modules,
     extras_require={
