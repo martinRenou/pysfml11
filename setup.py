@@ -8,6 +8,9 @@ from pybind11.setup_helpers import ParallelCompile, Pybind11Extension, build_ext
 
 __version__ = '0.1.0'
 
+with open('README.md', encoding='utf-8') as readme:
+    long_description = readme.read()
+
 # Compile the source files in parallel, unless PYSFML11_BUILD_JOBS says otherwise
 ParallelCompile('PYSFML11_BUILD_JOBS', default=0).install()
 
@@ -21,9 +24,20 @@ if sys.platform == 'darwin' and 'MACOSX_DEPLOYMENT_TARGET' not in os.environ:
 include_dirs = [pybind11.get_include(False), pybind11.get_include(True)]
 library_dirs = []
 
+# Where SFML is installed, for the builds that don't use conda. The wheels are built with it
+sfml_prefix = os.getenv('PYSFML11_SFML_PREFIX')
 conda_prefix = os.getenv(
     'CONDA_PREFIX', os.getenv('MINICONDAPATH', os.getenv('CONDA')))
-if conda_prefix:
+license_files = ['LICENSE']
+if sfml_prefix:
+    # The wheels bundle SFML and its dependencies, so they need their licenses too
+    license_files += ['licenses/*']
+    if sys.platform.startswith('linux'):
+        license_files += ['licenses/linux/*']
+    sfml_prefix = os.path.abspath(sfml_prefix)
+    include_dirs.append(os.path.join(sfml_prefix, 'include'))
+    library_dirs.append(os.path.join(sfml_prefix, 'lib'))
+elif conda_prefix:
     if sys.platform.startswith('win'):
         include_dirs.append(os.path.join(conda_prefix, 'Library', 'include'))
         library_dirs.append(os.path.join(conda_prefix, 'Library', 'lib'))
@@ -61,7 +75,9 @@ setup(
     author_email='martin.renou@gmail.com',
     url='https://github.com/martinRenou/pysfml11',
     description='Python binding for the SFML library, using pybind11',
-    long_description="",
+    long_description=long_description,
+    long_description_content_type='text/markdown',
+    license_files=license_files,
     python_requires='>=3.9',
     ext_modules=ext_modules,
     extras_require={

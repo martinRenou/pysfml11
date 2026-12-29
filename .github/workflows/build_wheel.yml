@@ -1,0 +1,139 @@
+name: Build wheels
+
+on:
+  push:
+    branches:
+    - master
+    tags:
+    - '*'
+  pull_request:
+    branches:
+    - master
+
+permissions:
+  contents: read
+
+jobs:
+  wheels:
+    name: Wheels (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        # macos-latest is arm64, macos-15-intel is x86_64
+        os: [ubuntu-latest, windows-latest, macos-latest, macos-15-intel]
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+
+    # Configured in pyproject.toml
+    - name: Build wheels
+      uses: pypa/cibuildwheel@v4.4.0
+
+    - name: Upload wheels
+      uses: actions/upload-artifact@v7
+      with:
+        name: wheels-${{ matrix.os }}
+        path: wheelhouse/*.whl
+        if-no-files-found: error
+
+  # On a clean machine, without the SFML the wheels were built with
+  test:
+    name: Test wheels (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    needs: [wheels]
+    # Test the wheels of the other platforms when one fails to build
+    if: ${{ !cancelled() }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest, macos-15-intel]
+
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+
+    - name: Download wheels
+      uses: actions/download-artifact@v8
+      with:
+        name: wheels-${{ matrix.os }}
+        path: dist
+
+    - name: Install uv
+      run: pipx install uv
+
+    # The only libraries that the Linux wheels expect from the system
+    - name: Install OpenGL and X11
+      if: matrix.os == 'ubuntu-latest'
+      run: sudo apt-get update && sudo apt-get install -y libgl1 libx11-6
+
+    - name: Run the tests with each wheel
+      run: bash .github/test_wheels.sh dist
+
+  sdist:
+    name: Source distribution
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+
+    - name: Build sdist
+      run: pipx run build --sdist
+
+    - name: Upload sdist
+      uses: actions/upload-artifact@v7
+      with:
+        name: sdist
+        path: dist/*.tar.gz
+        if-no-files-found: error
+
+  check:
+    name: Check distributions
+    runs-on: ubuntu-latest
+    needs: [wheels, test, sdist]
+
+    steps:
+    - name: Download distributions
+      uses: actions/download-artifact@v8
+      with:
+        path: dist
+        merge-multiple: true
+
+    - name: Check metadata
+      run: |
+        ls -l dist
+        pipx run twine check --strict dist/*
+
+    - name: Check that the tag matches the version
+      if: startsWith(github.ref, 'refs/tags/')
+      run: test -f "dist/pysfml11-${GITHUB_REF_NAME#v}.tar.gz"
+
+  publish:
+    name: Publish on PyPI
+    runs-on: ubuntu-latest
+    needs: [check]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
+
+    # PyPI trusted publishing: no token needed, but this workflow and environment must be
+    # registered as a publisher in the settings of the PyPI project
+    environment: pypi
+    permissions:
+      id-token: write
+
+    steps:
+    - name: Download distributions
+      uses: actions/download-artifact@v8
+      with:
+        path: dist
+        merge-multiple: true
+
+    - name: Publish
+      uses: pypa/gh-action-pypi-publish@release/v1
