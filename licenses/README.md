@@ -30,3 +30,7 @@ The Linux wheels also bundle these shared libraries, unmodified, from the packag
 | libuuid (util-linux) | 2.32.1 | [BSD](linux/libuuid.txt) |
 | libselinux | 2.9 | [Public domain](linux/libselinux.txt) |
 | PCRE2 | 10.32 | [BSD](linux/pcre2.txt) |
+
+## Windows only
+
+The Windows wheels also bundle `msvcp140.dll`, from the Microsoft Visual C++ Redistributable, under the [Microsoft Visual Studio license terms](https://visualstudio.microsoft.com/license-terms/).

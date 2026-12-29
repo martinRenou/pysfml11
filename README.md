@@ -5,7 +5,7 @@ A Python binding for the [SFML](https://www.sfml-dev.org) library, based on [pyb
 
 ## Installation
 
-Starting from version 0.1.0, there are wheels on PyPI for Linux, Windows and macOS. They include SFML, so there is
+Starting from version 0.1.0, there are wheels on PyPI for Linux, Windows and macOS >= 13. They include SFML, so there is
 nothing else to install:
 
 ```bash
