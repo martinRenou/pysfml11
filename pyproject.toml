@@ -1,9 +1,36 @@
 [build-system]
 requires = [
     "setuptools>=42",
-    "scikit-build",
     "wheel",
     "pybind11>=3.0.0",
 ]
 
 build-backend = "setuptools.build_meta"
+
+# The wheels bundle SFML and its dependencies, built once per platform in before-all
+[tool.cibuildwheel]
+build = "cp3*"
+skip = ["*-musllinux*", "*-manylinux_i686", "*-win32", "cp3*t-*"]
+before-all = [
+    "git clone --depth 1 --branch 3.0.2 https://github.com/SFML/SFML {project}/build/sfml-src",
+    "cmake -S {project}/build/sfml-src -B {project}/build/sfml-build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DSFML_USE_SYSTEM_DEPS=OFF -DCMAKE_INSTALL_PREFIX={project}/build/sfml -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_NAME_DIR={project}/build/sfml/lib",
+    "cmake --build {project}/build/sfml-build --config Release --parallel 4 --target install",
+]
+environment = { PYSFML11_SFML_PREFIX = "build/sfml" }
+test-requires = ["pytest", "numpy"]
+test-sources = ["conftest.py", "tests", "examples/resources"]
+test-command = "pytest -v tests --ci True"
+
+[tool.cibuildwheel.linux]
+repair-wheel-command = "LD_LIBRARY_PATH={project}/build/sfml/lib auditwheel repair -w {dest_dir} {wheel}"
+
+[tool.cibuildwheel.macos]
+environment = { PYSFML11_SFML_PREFIX = "build/sfml", MACOSX_DEPLOYMENT_TARGET = "11.0" }
+
+[tool.cibuildwheel.windows]
+repair-wheel-command = "delvewheel repair --add-path {project}/build/sfml/bin -w {dest_dir} -v {wheel}"
+
+[[tool.cibuildwheel.overrides]]
+select = "*linux*"
+inherit.before-all = "prepend"
+before-all = "dnf install -y libX11-devel libXrandr-devel libXcursor-devel libXi-devel systemd-devel mesa-libGL-devel"

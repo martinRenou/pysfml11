@@ -8,6 +8,9 @@ from pybind11.setup_helpers import ParallelCompile, Pybind11Extension, build_ext
 
 __version__ = '0.1.0'
 
+with open('README.md', encoding='utf-8') as readme:
+    long_description = readme.read()
+
 # Compile the source files in parallel, unless PYSFML11_BUILD_JOBS says otherwise
 ParallelCompile('PYSFML11_BUILD_JOBS', default=0).install()
 
@@ -21,9 +24,15 @@ if sys.platform == 'darwin' and 'MACOSX_DEPLOYMENT_TARGET' not in os.environ:
 include_dirs = [pybind11.get_include(False), pybind11.get_include(True)]
 library_dirs = []
 
+# Where SFML is installed, for the builds that don't use conda. The wheels are built with it
+sfml_prefix = os.getenv('PYSFML11_SFML_PREFIX')
 conda_prefix = os.getenv(
     'CONDA_PREFIX', os.getenv('MINICONDAPATH', os.getenv('CONDA')))
-if conda_prefix:
+if sfml_prefix:
+    sfml_prefix = os.path.abspath(sfml_prefix)
+    include_dirs.append(os.path.join(sfml_prefix, 'include'))
+    library_dirs.append(os.path.join(sfml_prefix, 'lib'))
+elif conda_prefix:
     if sys.platform.startswith('win'):
         include_dirs.append(os.path.join(conda_prefix, 'Library', 'include'))
         library_dirs.append(os.path.join(conda_prefix, 'Library', 'lib'))
@@ -61,7 +70,8 @@ setup(
     author_email='martin.renou@gmail.com',
     url='https://github.com/martinRenou/pysfml11',
     description='Python binding for the SFML library, using pybind11',
-    long_description="",
+    long_description=long_description,
+    long_description_content_type='text/markdown',
     python_requires='>=3.9',
     ext_modules=ext_modules,
     extras_require={
@@ -71,98 +81,3 @@ setup(
     cmdclass={'build_ext': build_ext},
     zip_safe=False,
 )
-
-if os.getenv('PYSFML11_BUILD_DEPENDENCIES') == '1':
-    try:
-        from skbuild import setup
-        from skbuild.exceptions import SKBuildError
-        from skbuild.cmaker import get_cmake_version
-        from packaging.version import LegacyVersion
-
-        setup_requires = []
-        try:
-            if LegacyVersion(get_cmake_version()) < LegacyVersion("3.15"):
-                setup_requires.append('cmake')
-        except SKBuildError:
-            setup_requires.append('cmake')
-    except ImportError:
-        print(
-            'scikit-build is required to build from source.', file=sys.stderr)
-        print('Please run:', file=sys.stderr)
-        print('', file=sys.stderr)
-        print('  python -m pip install scikit-build')
-        sys.exit(1)
-
-    def accept_file(name):
-        return not (
-            name.endswith('.a') or      # static libraries
-            name.endswith('.lib') or    # lib files
-            name.endswith('.hpp') or    # headers
-            name.endswith('.h') or      # headers
-            name.endswith('.cmake') or  # cmake files
-            name.endswith('.pc') or     # package-config files
-            name.endswith('.txt')       # text files
-        )
-
-    def cmake_process_manifest_hook(cmake_manifest):
-        print(cmake_manifest)
-        print('\n\n')
-        cmake_manifest = list(filter(accept_file, cmake_manifest))
-        print(cmake_manifest)
-        return cmake_manifest
-
-    setup(
-        **setup_args,
-        # packages=['pysfml11'],
-        setup_requires=setup_requires,
-        cmake_args=[
-            '-DCMAKE_INSTALL_LIBDIR=lib',
-            '-DPYTHON_EXECUTABLE:FILEPATH=' + sys.executable
-        ],
-        cmake_process_manifest_hook=cmake_process_manifest_hook
-    )
-else:
-    from setuptools import setup
-
-    import pybind11
-    from pybind11.setup_helpers import Pybind11Extension, build_ext
-
-    include_dirs = [pybind11.get_include(False), pybind11.get_include(True)]
-    library_dirs = []
-
-    conda_prefix = os.getenv(
-        'CONDA_PREFIX', os.getenv('MINICONDAPATH', os.getenv('CONDA')))
-    if conda_prefix:
-        if sys.platform.startswith('win'):
-            include_dirs.append(
-                os.path.join(conda_prefix, 'Library', 'include'))
-            library_dirs.append(
-                os.path.join(conda_prefix, 'Library', 'lib'))
-        else:
-            include_dirs.append(
-                os.path.join(conda_prefix, 'include'))
-            library_dirs.append(
-                os.path.join(conda_prefix, 'lib'))
-    else:
-        include_dirs.append('/usr/local/include')
-        library_dirs.append('/usr/local/lib')
-
-    ext_modules = [
-        Pybind11Extension(
-            "pysfml11",
-            ["src/main.cpp"],
-            include_dirs=include_dirs,
-            library_dirs=library_dirs,
-            libraries=[
-                'sfml-network', 'sfml-audio', 'sfml-graphics',
-                'sfml-window', 'sfml-system'
-            ],
-            language='c++'
-        ),
-    ]
-
-    setup(
-        **setup_args,
-        ext_modules=ext_modules,
-        cmdclass={'build_ext': build_ext},
-    )
