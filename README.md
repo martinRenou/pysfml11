@@ -5,6 +5,15 @@ A Python binding for the [SFML](https://www.sfml-dev.org) library, based on [pyb
 
 ## Installation
 
+Starting from version 0.1.0, there are wheels on PyPI for Linux, Windows and macOS. They include SFML, so there is
+nothing else to install:
+
+```bash
+pip install pysfml11
+```
+
+### From source
+
 This requires SFML 3 on your machine, a C++17 compiler and Python >= 3.9. SFML is available on conda-forge:
 
 ```bash
@@ -18,6 +27,8 @@ git clone https://github.com/martinRenou/pysfml11
 cd pysfml11
 pip install .
 ```
+
+If SFML is not installed with conda, set `PYSFML11_SFML_PREFIX` to the directory where it is installed.
 
 ## Usage
 
@@ -55,7 +66,7 @@ while window.is_open():
 
 ## Examples
 
-The [examples](examples) directory contains small scripts:
+The [examples](https://github.com/martinRenou/pysfml11/tree/master/examples) directory contains small scripts:
 
 ```bash
 pip install ".[examples]"
@@ -173,3 +184,8 @@ The bindings moved from SFML 2.5 to SFML 3, see its
 `pysfml11` is provided under a BSD-style license that can be found in the LICENSE
 file. By using, distributing, or contributing to this project, you agree to the
 terms and conditions of this license.
+
+The wheels also include SFML and other libraries, which have their own licenses. They are listed in the
+[licenses](https://github.com/martinRenou/pysfml11/tree/master/licenses) directory.
+
+Portions of this software are copyright © 2023 The FreeType Project (www.freetype.org). All rights reserved.
