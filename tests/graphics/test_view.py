@@ -42,16 +42,16 @@ def test_size():
 def test_rotation():
     view = sf.View()
 
-    assert math.isclose(view.rotation, 0, rel_tol=0.01)
+    assert math.isclose(view.rotation.as_degrees(), 0, rel_tol=0.01)
 
-    view.rotation = 3
+    view.rotation = sf.degrees(3)
 
-    assert math.isclose(view.rotation, 3, rel_tol=0.01)
+    assert math.isclose(view.rotation.as_degrees(), 3, rel_tol=0.01)
 
 
 def test_viewport():
-    viewport = sf.FloatRect(0, 0, 0.7, 1)
-    viewport2 = sf.FloatRect(0, 0, 0.5, 1)
+    viewport = sf.FloatRect((0, 0), (0.7, 1))
+    viewport2 = sf.FloatRect((0, 0), (0.5, 1))
 
     view = sf.View()
     view.viewport = viewport
@@ -72,7 +72,7 @@ def test_move():
 
     assert view.center == sf.Vector2f(1, 1)
 
-    view.move(2, 3)
+    view.move((2, 3))
 
     assert view.center == sf.Vector2f(3, 4)
 
@@ -84,8 +84,8 @@ def test_move():
 def test_rotate():
     view = sf.View()
 
-    assert math.isclose(view.rotation, 0, rel_tol=0.01)
+    assert math.isclose(view.rotation.as_degrees(), 0, rel_tol=0.01)
 
-    view.rotate(3)
+    view.rotate(sf.degrees(3))
 
-    assert math.isclose(view.rotation, 3, rel_tol=0.01)
+    assert math.isclose(view.rotation.as_degrees(), 3, rel_tol=0.01)

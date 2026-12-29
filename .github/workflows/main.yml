@@ -20,17 +20,17 @@ jobs:
       fail-fast: false
       matrix:
         os: [macos-latest, windows-latest, ubuntu-latest]
-        python-version: ['3.8', '3.9', '3.10']
+        python-version: ['3.10', '3.12', '3.14']
 
     steps:
     - name: Checkout
-      uses: actions/checkout@v2
+      uses: actions/checkout@v4
 
     - name: Setup conda
-      uses: conda-incubator/setup-miniconda@v2
+      uses: conda-incubator/setup-miniconda@v3
       with:
         python-version: ${{ matrix.python-version }}
-        mamba-version: "*"
+        miniforge-version: latest
         channels: conda-forge
 
     - name: Fix missing libudev.so.0 on Linux (this is not the recommended way)
@@ -40,7 +40,7 @@ jobs:
         sudo ln -sf /lib/$(arch)-linux-gnu/libudev.so.1 /lib/$(arch)-linux-gnu/libudev.so.0
 
     - name: Conda install dependencies
-      run: mamba install python=${{ matrix.python-version }} pip setuptools sfml=2.5 pybind11 pytest
+      run: mamba install python=${{ matrix.python-version }} pip setuptools sfml=3 pybind11 pytest numpy
 
     - name: Install pysfml11
       run: pip -vvv install .

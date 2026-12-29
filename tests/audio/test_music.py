@@ -35,4 +35,4 @@ def test_methods():
     assert math.isclose(music.duration.as_seconds(), 5.75, rel_tol=0.01)
     assert isinstance(music.playing_offset, Time)
     assert music.playing_offset.as_seconds() == 0
-    assert not music.loop
+    assert not music.looping

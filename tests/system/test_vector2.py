@@ -101,3 +101,29 @@ def test_repr():
     vec4 = Vector2u(3, 4)
 
     assert str(vec4) == '<pysfml11.Vector2u x=3 y=4>'
+
+
+def test_sequence():
+    x, y = Vector2f(2, 3)
+    assert (x, y) == (2, 3)
+    assert list(Vector2i((4, 5))) == [4, 5]
+    assert Vector2f(1, 2) + (1, 1) == Vector2f(2, 3)
+    assert Vector2i(Vector2f(1.7, 2.2)) == Vector2i(1, 2)
+
+    with pytest.raises(IndexError):
+        Vector2f()[2]
+
+
+def test_geometry():
+    assert Vector2f(3, 4).length() == 5
+    assert Vector2f(3, 4).length_squared() == 25
+    assert Vector2f(3, 0).normalized() == Vector2f(1, 0)
+    assert Vector2f(1, 2).dot((3, 4)) == 11
+    assert Vector2f(1, 2).cross((3, 4)) == -2
+    assert Vector2f(1, 2).perpendicular() == Vector2f(-2, 1)
+    assert Vector2f(1, 2).component_wise_mul((3, 4)) == Vector2f(3, 8)
+
+    with pytest.raises(ValueError):
+        Vector2f().normalized()
+    with pytest.raises(ZeroDivisionError):
+        Vector2i(1, 2) / 0

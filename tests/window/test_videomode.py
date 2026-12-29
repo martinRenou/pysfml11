@@ -7,16 +7,16 @@ def test_construction(ci):
     if ci:
         pytest.skip("skipping VideoMode tests on CI (no display available)")
 
-    mode = VideoMode(900, 700)
+    mode = VideoMode((900, 700))
 
-    assert mode.width == 900
-    assert mode.height == 700
+    assert mode.size.x == 900
+    assert mode.size.y == 700
     assert mode.bits_per_pixel == 32
 
-    mode = VideoMode(800, 600, 16)
+    mode = VideoMode((800, 600), 16)
 
-    assert mode.width == 800
-    assert mode.height == 600
+    assert mode.size.x == 800
+    assert mode.size.y == 600
     assert mode.bits_per_pixel == 16
 
 
@@ -24,14 +24,14 @@ def test_attributes(ci):
     if ci:
         pytest.skip("skipping VideoMode tests on CI (no display available)")
 
-    mode = VideoMode(900, 700)
+    mode = VideoMode((900, 700))
 
-    mode.width = 1200
-    mode.height = 1000
+    mode.size.x = 1200
+    mode.size.y = 1000
     mode.bits_per_pixel = 16
 
-    assert mode.width == 1200
-    assert mode.height == 1000
+    assert mode.size.x == 1200
+    assert mode.size.y == 1000
     assert mode.bits_per_pixel == 16
 
 
