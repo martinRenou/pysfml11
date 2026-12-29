@@ -26,21 +26,24 @@ jobs:
     - name: Checkout
       uses: actions/checkout@v4
 
-    - name: Setup conda
-      uses: conda-incubator/setup-miniconda@v3
+    - name: Setup micromamba
+      uses: mamba-org/setup-micromamba@v2
       with:
-        python-version: ${{ matrix.python-version }}
-        miniforge-version: latest
-        channels: conda-forge
+        environment-name: test
+        create-args: >-
+          python=${{ matrix.python-version }}
+          pip
+          setuptools
+          sfml=3
+          pybind11
+          pytest
+          numpy
 
     - name: Fix missing libudev.so.0 on Linux (this is not the recommended way)
       if: matrix.os == 'ubuntu-latest'
       run: |
         sudo apt install libudev-dev
         sudo ln -sf /lib/$(arch)-linux-gnu/libudev.so.1 /lib/$(arch)-linux-gnu/libudev.so.0
-
-    - name: Conda install dependencies
-      run: conda install python=${{ matrix.python-version }} pip setuptools sfml=3 pybind11 pytest numpy
 
     - name: Install pysfml11
       run: pip -vvv install .
