@@ -1,5 +1,6 @@
 import os
 import sys
+import sysconfig
 from setuptools import setup
 
 import pybind11
@@ -9,6 +10,13 @@ __version__ = '0.1.0'
 
 # Compile the source files in parallel, unless PYSFML11_BUILD_JOBS says otherwise
 ParallelCompile('PYSFML11_BUILD_JOBS', default=0).install()
+
+# SFML 3 uses std::filesystem::path, which needs macOS 10.15, while pybind11 targets 10.14 by
+# default. The target can't be lower than the one Python was built for.
+if sys.platform == 'darwin' and 'MACOSX_DEPLOYMENT_TARGET' not in os.environ:
+    python_target = str(sysconfig.get_config_var('MACOSX_DEPLOYMENT_TARGET') or '10.15')
+    os.environ['MACOSX_DEPLOYMENT_TARGET'] = max(
+        '10.15', python_target, key=lambda v: [int(x) for x in v.split('.')])
 
 include_dirs = [pybind11.get_include(False), pybind11.get_include(True)]
 library_dirs = []
